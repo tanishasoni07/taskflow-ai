@@ -13,7 +13,7 @@ TaskFlow AI is a full-stack task and project management application transformed 
 | **Frontend** | React 19, Vite 8, JavaScript, Nginx |
 | **Backend** | Java 21, Spring Boot 4.1.2, Spring Data JPA, REST APIs, Maven |
 | **Database** | MySQL 8.0, Persistent Storage (`mysql_data` / Kubernetes `PersistentVolumeClaim`) |
-| **DevOps & Cloud-Native** | Docker, Docker Compose, Kubernetes, Minikube, Kubernetes Services, Secrets, PVC, HPA, Metrics Server, GitHub Actions, Git |
+| **DevOps & Cloud-Native** | Docker, Docker Compose, Kubernetes, Minikube, Terraform (Docker provider), GitHub Actions, Prometheus, Grafana, Spring Boot Actuator, Linux (WSL2), Git |
 
 ---
 
@@ -80,6 +80,10 @@ Verified by restarting the MySQL pod (`kubectl rollout restart deployment/mysql 
   - Grafana: `kubectl port-forward -n monitoring svc/grafana 3001:3000` (`http://localhost:3001`)
   - Prometheus: `kubectl port-forward -n monitoring svc/prometheus 9090:9090` (`http://localhost:9090`)
 
+### Infrastructure as Code (`terraform/`)
+- **Local Docker Provider (`kreuzwerker/docker`)**: Provisions a standalone local MySQL 8.0 container (`taskflow-terraform-db`) and a dedicated persistent Docker volume (`taskflow_terraform_mysql_data`) using variables, sensitive password handling, and outputs.
+- **Scope**: Terraform provisions **local Docker infrastructure only**; AWS cloud deployment is outside the current project scope.
+
 ---
 
 ## 4. Project Structure
@@ -116,6 +120,12 @@ taskflow-ai/
 │   ├── backend-hpa.yaml
 │   ├── frontend-deployment.yaml
 │   └── frontend-service.yaml
+├── terraform/
+│   ├── main.tf                     # Docker provider & MySQL container/volume
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── terraform.tfvars.example
+│   └── README.md
 ├── .env.example                    # Root Compose environment template
 ├── .gitignore
 ├── docker-compose.yml
@@ -174,4 +184,25 @@ taskflow-ai/
 5. Access the application in your browser:
    ```powershell
    minikube service frontend -n taskflow
+   ```
+
+---
+
+### C. Running Local Infrastructure with Terraform
+
+1. Navigate to `terraform/` and create `terraform.tfvars` from the example file:
+   ```powershell
+   cd terraform
+   Copy-Item terraform.tfvars.example terraform.tfvars
+   ```
+2. Initialize, validate, and preview:
+   ```powershell
+   terraform init
+   terraform validate
+   terraform plan
+   ```
+3. Apply or destroy:
+   ```powershell
+   terraform apply
+   terraform destroy
    ```
