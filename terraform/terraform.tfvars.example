@@ -1,0 +1,5 @@
+container_name = "taskflow-terraform-db"
+mysql_image    = "mysql:8.0"
+database_name  = "taskflow_ai"
+volume_name    = "taskflow_terraform_mysql_data"
+db_password    = "replace_with_your_local_password"
