@@ -71,6 +71,15 @@ Verified by restarting the MySQL pod (`kubectl rollout restart deployment/mysql 
 - Configured `backend-hpa` targeting `Deployment/backend` with `minReplicas: 1`, `maxReplicas: 3`, and `70%` average CPU utilization.
 - *Note*: An initial 45-second sequential `wget` load test against `/api/hello` raised backend CPU utilization from `3%` to `4%`, which did not cross the `70%` threshold; automatic scale-up above 1 replica has not yet been triggered under heavier concurrent load.
 
+### Application & Cluster Monitoring (`k8s/monitoring/`)
+- **Spring Boot Actuator & Micrometer**: Exposes `/actuator/health`, `/actuator/metrics`, and `/actuator/prometheus` internally on port `8080`.
+- **Prometheus & `kube-state-metrics`**: Scrapes `taskflow-backend`, `kube-state-metrics`, and `kubernetes-cadvisor` every `15s` in the `monitoring` namespace.
+- **Grafana Dashboard (`TaskFlow AI - Kubernetes & Spring Boot Monitoring`)**: Pre-provisioned with 11 panels covering Backend Health, JVM Memory & Live Threads, HTTP Request Rate, 4xx/5xx Errors, API Latency, Pod CPU/Memory, HPA Replicas, and Pod Restarts.
+- **Grafana Alerting**: Provisioned 4 alert rules (`Backend Unavailable`, `Sustained High Backend CPU`, `High HTTP 5xx Error Rate`, `Repeated Backend Pod Restarts`).
+- **Local Access**:
+  - Grafana: `kubectl port-forward -n monitoring svc/grafana 3001:3000` (`http://localhost:3001`)
+  - Prometheus: `kubectl port-forward -n monitoring svc/prometheus 9090:9090` (`http://localhost:9090`)
+
 ---
 
 ## 4. Project Structure

@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-taskflow
+  namespace: monitoring
+data:
+  taskflow-dashboard.json: |
+    {
+      "id": null,
+      "uid": "taskflow-ai-k8s",
+      "title": "TaskFlow AI - Kubernetes & Spring Boot Monitoring",
+      "tags": ["taskflow", "kubernetes", "spring-boot"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 2,
+      "refresh": "15s",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Backend Health (UP = 1)",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+          "targets": [{ "expr": "up{job=\"taskflow-backend\"}", "legendFormat": "Backend" }]
+        },
+        {
+          "id": 2,
+          "title": "JVM Live Threads",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+          "targets": [{ "expr": "jvm_threads_live_threads{job=\"taskflow-backend\"}", "legendFormat": "Threads" }]
+        },
+        {
+          "id": 3,
+          "title": "Backend Process CPU (%)",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+          "targets": [{ "expr": "process_cpu_usage{job=\"taskflow-backend\"} * 100", "legendFormat": "CPU %" }]
+        },
+        {
+          "id": 4,
+          "title": "TaskFlow Pod Restarts",
+          "type": "stat",
+          "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+          "targets": [{ "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"taskflow\"}) by (pod)", "legendFormat": "{{pod}}" }]
+        },
+        {
+          "id": 5,
+          "title": "JVM Memory Used (MiB)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+          "targets": [{ "expr": "sum(jvm_memory_used_bytes{job=\"taskflow-backend\"}) by (area) / 1024 / 1024", "legendFormat": "{{area}}" }]
+        },
+        {
+          "id": 6,
+          "title": "HTTP Request Rate (req/s)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+          "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{job=\"taskflow-backend\"}[2m]))", "legendFormat": "Total req/s" }]
+        },
+        {
+          "id": 7,
+          "title": "HTTP 4xx & 5xx Responses (req/s)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+          "targets": [{ "expr": "sum(rate(http_server_requests_seconds_count{job=\"taskflow-backend\", status=~\"4..|5..\"}[2m])) by (status)", "legendFormat": "HTTP {{status}}" }]
+        },
+        {
+          "id": 8,
+          "title": "API Response Latency (avg seconds)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+          "targets": [{ "expr": "rate(http_server_requests_seconds_sum{job=\"taskflow-backend\"}[2m]) / rate(http_server_requests_seconds_count{job=\"taskflow-backend\"}[2m])", "legendFormat": "{{uri}}" }]
+        },
+        {
+          "id": 9,
+          "title": "TaskFlow Pod CPU Usage (cores)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+          "targets": [{ "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"taskflow\", container!=\"\"}[2m])) by (pod)", "legendFormat": "{{pod}}" }]
+        },
+        {
+          "id": 10,
+          "title": "TaskFlow Pod Memory Usage (MiB)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+          "targets": [{ "expr": "sum(container_memory_working_set_bytes{namespace=\"taskflow\", container!=\"\"}) by (pod) / 1024 / 1024", "legendFormat": "{{pod}}" }]
+        },
+        {
+          "id": 11,
+          "title": "Backend HPA Replicas (Current vs Desired vs Max)",
+          "type": "timeseries",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 28 },
+          "targets": [
+            { "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"taskflow\", horizontalpodautoscaler=\"backend-hpa\"}", "legendFormat": "Current" },
+            { "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"taskflow\", horizontalpodautoscaler=\"backend-hpa\"}", "legendFormat": "Desired" },
+            { "expr": "kube_horizontalpodautoscaler_spec_max_replicas{namespace=\"taskflow\", horizontalpodautoscaler=\"backend-hpa\"}", "legendFormat": "Max" }
+          ]
+        }
+      ]
+    }

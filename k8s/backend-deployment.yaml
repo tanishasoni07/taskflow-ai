@@ -41,15 +41,15 @@ spec:
               memory: "1Gi"
           readinessProbe:
             httpGet:
-              path: /api/hello
+              path: /actuator/health
               port: 8080
             initialDelaySeconds: 20
             periodSeconds: 10
             timeoutSeconds: 5
           livenessProbe:
             httpGet:
-              path: /api/hello
+              path: /actuator/health
               port: 8080
-            initialDelaySeconds: 40
+            initialDelaySeconds: 60
             periodSeconds: 15
             timeoutSeconds: 5

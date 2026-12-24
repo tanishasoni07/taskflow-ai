@@ -1,0 +1,143 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: monitoring
+data:
+  datasources.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus.monitoring.svc.cluster.local:9090
+        isDefault: true
+        editable: false
+  dashboards.yaml: |
+    apiVersion: 1
+    providers:
+      - name: "TaskFlow AI"
+        orgId: 1
+        folder: "TaskFlow AI"
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+  alerting.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: TaskFlow AI Alerts
+        folder: TaskFlow AI
+        interval: 1m
+        rules:
+          - uid: taskflow-backend-down
+            title: Backend Unavailable
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: prometheus
+                model:
+                  expr: up{job="taskflow-backend"}
+                  refId: A
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator: { params: [1], type: lt }
+            for: 1m
+            noDataState: Alerting
+            execErrState: Alerting
+          - uid: taskflow-high-cpu
+            title: Sustained High Backend CPU
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: prometheus
+                model:
+                  expr: process_cpu_usage{job="taskflow-backend"}
+                  refId: A
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator: { params: [0.8], type: gt }
+            for: 5m
+            noDataState: OK
+            execErrState: Alerting
+          - uid: taskflow-high-5xx
+            title: High HTTP 5xx Error Rate
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: prometheus
+                model:
+                  expr: sum(rate(http_server_requests_seconds_count{job="taskflow-backend",status=~"5.."}[5m]))
+                  refId: A
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator: { params: [0.1], type: gt }
+            for: 2m
+            noDataState: OK
+            execErrState: Alerting
+          - uid: taskflow-pod-restarts
+            title: Repeated Backend Pod Restarts
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 900, to: 0 }
+                datasourceUid: prometheus
+                model:
+                  expr: increase(kube_pod_container_status_restarts_total{namespace="taskflow",container="backend"}[15m])
+                  refId: A
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator: { params: [2], type: gt }
+            for: 1m
+            noDataState: OK
+            execErrState: Alerting
