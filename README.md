@@ -2,7 +2,12 @@
 
 TaskFlow AI is a full-stack task and project management application transformed into a cloud-native DevOps project, featuring multi-stage Docker builds, Docker Compose orchestration, a GitHub Actions CI pipeline, and a Kubernetes deployment on Minikube with persistent MySQL storage and Horizontal Pod Autoscaling (HPA).
 
+## Live Demo
+
+- [Live Demo – TaskFlow AI](https://taskflow-ai-eight-iota.vercel.app/)
+
 **Repository:** [https://github.com/tanishasoni07/taskflow-ai](https://github.com/tanishasoni07/taskflow-ai)
+**Live Website:** [https://taskflow-ai-eight-iota.vercel.app/](https://taskflow-ai-eight-iota.vercel.app/)
 
 ---
 
