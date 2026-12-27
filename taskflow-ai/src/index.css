@@ -134,3 +134,186 @@ footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border
 .project-type{display:block;min-height:24px;line-height:1.5}
 .project-card h3{overflow-wrap:anywhere}
 @media(max-width:600px){.empty-projects{align-items:flex-start;flex-direction:column}.project-actions{gap:3px}}
+
+/* TaskFlow Copilot */
+.copilot-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.copilot-fab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(99, 102, 241, 0.45);
+}
+.copilot-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  z-index: 1000;
+  width: min(400px, calc(100vw - 32px));
+  height: min(580px, calc(100vh - 110px));
+  display: flex;
+  flex-direction: column;
+  background: #18181b;
+  color: #f4f4f5;
+  border: 1px solid #27272a;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: copilotSlideUp 0.2s ease-out;
+}
+@keyframes copilotSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.copilot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: #27272a;
+  border-bottom: 1px solid #3f3f46;
+}
+.copilot-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.copilot-title small {
+  display: block;
+  font-size: 11px;
+  color: #a1a1aa;
+}
+.copilot-header-actions {
+  display: flex;
+  gap: 6px;
+}
+.copilot-header-actions button {
+  background: transparent;
+  border: none;
+  color: #a1a1aa;
+  cursor: pointer;
+  padding: 4px;
+}
+.copilot-header-actions button:hover { color: #fff; }
+.copilot-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.copilot-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 85%;
+}
+.copilot-msg.user { align-self: flex-end; align-items: flex-end; }
+.copilot-msg.assistant { align-self: flex-start; align-items: flex-start; }
+.copilot-bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.copilot-msg.user .copilot-bubble {
+  background: #6366f1;
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.copilot-msg.assistant .copilot-bubble {
+  background: #27272a;
+  color: #f4f4f5;
+  border-bottom-left-radius: 4px;
+}
+.copilot-time {
+  font-size: 10px;
+  color: #71717a;
+  margin-top: 3px;
+}
+.copilot-prompts {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  border-top: 1px solid #27272a;
+}
+.copilot-prompts button {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #3f3f46;
+  background: #27272a;
+  color: #e4e4e7;
+  cursor: pointer;
+}
+.copilot-prompts button:hover { border-color: #6366f1; }
+.copilot-input {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #27272a;
+  background: #18181b;
+}
+.copilot-input input {
+  flex: 1;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fff;
+  font-size: 13.5px;
+}
+.copilot-input button {
+  background: #6366f1;
+  border: none;
+  border-radius: 10px;
+  padding: 0 14px;
+  color: #fff;
+  cursor: pointer;
+}
+.copilot-input button:disabled { opacity: 0.5; cursor: not-allowed; }
+.copilot-confirm {
+  background: #27272a;
+  border: 1px solid #6366f1;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+}
+.copilot-confirm pre {
+  margin: 6px 0;
+  font-size: 11px;
+  overflow-x: auto;
+  color: #a5b4fc;
+}
+.copilot-confirm-actions { display: flex; gap: 8px; }
+.btn-confirm {
+  display: flex; align-items: center; gap: 4px;
+  background: #22c55e; color: #000; border: none; border-radius: 6px; padding: 5px 10px; font-weight: 600; cursor: pointer;
+}
+.btn-cancel {
+  background: #3f3f46; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; cursor: pointer;
+}
+.copilot-error {
+  color: #f87171;
+  font-size: 12px;
+  padding: 6px 10px;
+  background: rgba(248, 113, 113, 0.1);
+  border-radius: 8px;
+}

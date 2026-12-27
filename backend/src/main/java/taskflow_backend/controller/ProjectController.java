@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/projects")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173", "http://localhost:5174"})
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173", "http://localhost:5174", "https://taskflow-ai-eight-iota.vercel.app"})
 public class ProjectController {
     private final ProjectRepository projectRepository;
     private final TaskRepository taskRepository;

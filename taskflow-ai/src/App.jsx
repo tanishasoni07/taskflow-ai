@@ -19,6 +19,7 @@ import {
   Target,
 } from "lucide-react";
 import Sidebar from "./components/Sidebar";
+import TaskFlowCopilot from "./components/TaskFlowCopilot";
 import {
   getTasks,
   createTask as saveTask,
@@ -712,6 +713,8 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <TaskFlowCopilot />
     </div>
   );
 }
